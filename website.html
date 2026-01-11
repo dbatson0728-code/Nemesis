@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nemesis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(147, 51, 234, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(168, 85, 247, 0.4);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #a855f7;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 1), 0 0 40px rgba(147, 51, 234, 0.8);
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #cccccc;
+            text-decoration: none;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+            font-weight: 500;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #a855f7;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #a855f7;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 120px 20px;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(26, 26, 26, 0.8));
+            position: relative;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.2) 0%, transparent 70%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="%23a855f7" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="1200" height="600" fill="url(%23grid)"/></svg>');
+            background-size: cover;
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            margin-bottom: 25px;
+            color: #a855f7;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8), 0 0 40px rgba(168, 85, 247, 1), 0 0 60px rgba(147, 51, 234, 0.8);
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .hero p {
+            font-size: 26px;
+            margin-bottom: 40px;
+            color: #cccccc;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .server-info {
+            background: rgba(168, 85, 247, 0.15);
+            border: 2px solid rgba(168, 85, 247, 0.6);
+            border-radius: 12px;
+            padding: 20px 40px;
+            display: inline-block;
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(168, 85, 247, 0.4), 0 0 20px rgba(168, 85, 247, 0.3);
+            color: #ffffff;
+        }
+
+        .server-info:hover {
+            border-color: rgba(168, 85, 247, 0.9);
+            box-shadow: 0 8px 40px rgba(168, 85, 247, 0.6), 0 0 30px rgba(168, 85, 247, 0.5);
+            transition: all 0.3s;
+            background: rgba(168, 85, 247, 0.25);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 18px 50px;
+            background: #a855f7;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid #a855f7;
+            margin-top: 30px;
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.5), 0 0 20px rgba(168, 85, 247, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: transparent;
+            border-color: #a855f7;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(168, 85, 247, 0.7), 0 0 30px rgba(168, 85, 247, 0.6);
+            color: #c084fc;
+        }
+
+        .features {
+            padding: 100px 20px;
+            background: rgba(26, 26, 26, 0.6);
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 70px;
+            color: #a855f7;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.8), 0 0 50px rgba(147, 51, 234, 0.6);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 35px;
+        }
+
+        .feature-card {
+            background: rgba(45, 45, 45, 0.7);
+            padding: 35px;
+            border-radius: 12px;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(147, 51, 234, 0.15) 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(168, 85, 247, 0.7);
+            box-shadow: 0 15px 40px rgba(168, 85, 247, 0.4), 0 0 25px rgba(168, 85, 247, 0.3);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card h3 {
+            color: #a855f7;
+            font-size: 26px;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+            font-weight: 600;
+            text-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
+        }
+
+        .feature-card p {
+            color: #cccccc;
+            position: relative;
+            z-index: 1;
+            line-height: 1.7;
+        }
+
+        .rules {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 100px 20px;
+            border-top: 2px solid rgba(168, 85, 247, 0.3);
+            border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .rules h2 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 50px;
+            color: #a855f7;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.8), 0 0 50px rgba(147, 51, 234, 0.6);
+        }
+
+        .rules-list {
+            max-width: 850px;
+            margin: 0 auto;
+            background: rgba(26, 26, 26, 0.8);
+            padding: 50px;
+            border-radius: 15px;
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .rules-list ul {
+            list-style: none;
+        }
+
+        .rules-list li {
+            margin-bottom: 20px;
+            padding: 18px 20px 18px 30px;
+            border-left: 4px solid #a855f7;
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 6px;
+            color: #e0e0e0;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .rules-list li::before {
+            content: '⚔';
+            position: absolute;
+            left: 10px;
+            color: #a855f7;
+            font-weight: bold;
+        }
+
+        .rules-list li:hover {
+            background: rgba(168, 85, 247, 0.2);
+            border-left-color: #c084fc;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+            transform: translateX(5px);
+        }
+
+        .kit {
+            padding: 100px 20px;
+            background: rgba(26, 26, 26, 0.6);
+        }
+
+        .kit h2 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 70px;
+            color: #a855f7;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.8), 0 0 50px rgba(147, 51, 234, 0.6);
+        }
+
+        .kit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .kit-card {
+            background: rgba(45, 45, 45, 0.7);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+        }
+
+        .kit-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(168, 85, 247, 0.7);
+            box-shadow: 0 15px 40px rgba(168, 85, 247, 0.4), 0 0 25px rgba(168, 85, 247, 0.3);
+            background: rgba(45, 45, 45, 0.9);
+        }
+
+        .kit-card h3 {
+            color: #a855f7;
+            font-size: 24px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .kit-card p {
+            color: #cccccc;
+            font-size: 16px;
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.9);
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 2px solid rgba(168, 85, 247, 0.4);
+            color: #999999;
+        }
+
+        footer p {
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 42px;
+            }
+
+            .hero p {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                font-size: 14px;
+            }
+
+            .features h2,
+            .rules h2,
+            .kit h2 {
+                font-size: 36px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        const CONFIG = {
+            serverName: "Nemesis",
+            serverIP: "play.yourserver.com:28015",
+            tagline: "2x Gather | Weekly Wipes | Active Admins | PvP Focus",
+            discordLink: "https://discord.gg/yourserver",
+            
+            features: [
+                {
+                    title: "2x Gather Rates",
+                    description: "Faster progression without losing the authentic Rust experience"
+                },
+                {
+                    title: "Weekly Wipes",
+                    description: "Fresh starts every Thursday at 2PM EST - Clean slate, new opportunities"
+                },
+                {
+                    title: "Active Admins",
+                    description: "Dedicated staff online daily to ensure fair play and quick responses"
+                },
+                {
+                    title: "Custom Events",
+                    description: "Regular events with exclusive rewards and unique gameplay experiences"
+                },
+                {
+                    title: "Anti-Cheat",
+                    description: "Advanced protection systems to keep cheaters out of the server"
+                },
+                {
+                    title: "Friendly Community",
+                    description: "Welcoming players of all skill levels with an active Discord server"
+                }
+            ],
+            
+            rules: [
+                "No hacking, scripting, or exploiting game mechanics",
+                "No racism, excessive toxicity, or harassment of players",
+                "No stream sniping or ghosting during raids",
+                "Respect all players and staff members at all times",
+                "No advertising other servers or services",
+                "English only in global chat for moderation purposes"
+            ],
+            
+            kits: [
+                { name: "Starter Kit", description: "Basic items to get you started on your journey" },
+                { name: "VIP Kit", description: "Premium items for VIP members with enhanced gear" },
+                { name: "PvP Kit", description: "Combat-focused kit with weapons and armor" }
+            ]
+        };
+    </script>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo" id="nav-logo">RUST SERVER</div>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#rules">Rules</a></li>
+                    <li><a href="#kits">Kits</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container">
+            <h1 id="hero-title">Welcome to Our Server</h1>
+            <p id="hero-tagline">The Best Rust Experience</p>
+            <div class="server-info">
+                <span>Server IP: <span id="server-ip">loading...</span></span>
+            </div>
+            <br><br>
+            <a href="#" id="discord-btn" class="btn">Join Our Discord</a>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="container">
+            <h2>Server Features</h2>
+            <div class="features-grid" id="features-grid">
+                <!-- Features will be inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <section id="rules" class="rules">
+        <div class="container">
+            <h2>Server Rules</h2>
+            <div class="rules-list">
+                <ul id="rules-list">
+                    <!-- Rules will be inserted here -->
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="kits" class="kit">
+        <div class="container">
+            <h2>Available Kits</h2>
+            <div class="kit-grid" id="kit-grid">
+                <!-- Kits will be inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 <span id="footer-name">Rust Server</span>. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Apply customizations
+        document.getElementById('nav-logo').textContent = CONFIG.serverName.toUpperCase();
+        document.getElementById('hero-title').textContent = `Welcome to ${CONFIG.serverName}`;
+        document.getElementById('hero-tagline').textContent = CONFIG.tagline;
+        document.getElementById('server-ip').textContent = CONFIG.serverIP;
+        document.getElementById('discord-btn').href = CONFIG.discordLink;
+        document.getElementById('footer-name').textContent = CONFIG.serverName;
+
+        // Add click to copy for server IP
+        document.getElementById('server-ip').style.cursor = 'pointer';
+        document.getElementById('server-ip').onclick = function() {
+            navigator.clipboard.writeText(CONFIG.serverIP);
+            const original = this.textContent;
+            this.textContent = 'Copied!';
+            setTimeout(() => this.textContent = original, 2000);
+        };
+
+        // Populate features
+        const featuresGrid = document.getElementById('features-grid');
+        CONFIG.features.forEach(feature => {
+            const card = document.createElement('div');
+            card.className = 'feature-card';
+            card.innerHTML = `
+                <h3>${feature.title}</h3>
+                <p>${feature.description}</p>
+            `;
+            featuresGrid.appendChild(card);
+        });
+
+        // Populate rules
+        const rulesList = document.getElementById('rules-list');
+        CONFIG.rules.forEach(rule => {
+            const li = document.createElement('li');
+            li.textContent = rule;
+            rulesList.appendChild(li);
+        });
+
+        // Populate kits
+        const kitGrid = document.getElementById('kit-grid');
+        CONFIG.kits.forEach(kit => {
+            const card = document.createElement('div');
+            card.className = 'kit-card';
+            card.innerHTML = `
+                <h3>${kit.name}</h3>
+                <p>${kit.description}</p>
+            `;
+            kitGrid.appendChild(card);
+        });
+    </script>
+</body>
+</html>
